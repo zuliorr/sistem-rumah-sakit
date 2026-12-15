@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RS. Padamu Negeri — Sistem Informasi & Profil Rumah Sakit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      scroll-behavior: smooth;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Emergency Bar -->
+  <div class="bg-sky-900 text-sky-50 text-xs py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <span><i class="fa-solid fa-truck-medical text-rose-400 mr-1"></i> IGD 24 Jam: <strong id="top-igd">0812-0000-119</strong></span>
+        <span class="hidden sm:inline"><i class="fa-solid fa-location-dot text-sky-300 mr-1"></i> <span id="top-alamat">Jl. Kesehatan Raya No. 15, Kawasan Terpadu 15 Ha</span></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="top-jam" class="hidden md:inline text-sky-200">Layanan Rawat Jalan: Senin–Sabtu (07.30–20.00)</span>
+        <button onclick="toggleAdminDrawer()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold px-3 py-1 rounded-full transition cursor-pointer">
+          <i class="fa-solid fa-sliders mr-1"></i> Mode Kelola / Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="glass-nav sticky top-0 z-40 border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <a href="#home" onclick="switchTab('home')" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow">
+          <i class="fa-solid fa-hospital text-lg"></i>
+        </div>
+        <div>
+          <div id="nav-nama" class="font-extrabold text-slate-900 tracking-tight text-base leading-none">RS. PADAMU NEGERI</div>
+          <div id="nav-slogan" class="text-[11px] text-sky-700 font-medium mt-0.5">Selalu setia melayani anda</div>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold">
+        <button data-nav="home" onclick="switchTab('home')" class="nav-btn px-3.5 py-2 rounded-lg text-sky-700 bg-sky-50 cursor-pointer">Home</button>
+        <button data-nav="lokasi" onclick="switchTab('lokasi')" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-slate-100 cursor-pointer">Lokasi</button>
+        <button data-nav="layanan" onclick="switchTab('layanan')" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-slate-100 cursor-pointer">Layanan</button>
+        <button data-nav="fasilitas" onclick="switchTab('fasilitas')" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-slate-100 cursor-pointer">Fasilitas</button>
+        <button data-nav="berita" onclick="switchTab('berita')" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-slate-100 cursor-pointer">Berita Terbaru</button>
+        <button data-nav="tentang" onclick="switchTab('tentang')" class="nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-slate-100 cursor-pointer">Tentang Kami</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openBookingModal()" class="bg-sky-600 hover:bg-sky-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition cursor-pointer">
+          <i class="fa-regular fa-calendar-check mr-1.5"></i> Buat Janji
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Menu">
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1 text-sm font-semibold">
+      <button onclick="switchTab('home'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-sky-50 text-sky-700">Home</button>
+      <button onclick="switchTab('lokasi'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700">Lokasi</button>
+      <button onclick="switchTab('layanan'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700">Layanan</button>
+      <button onclick="switchTab('fasilitas'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700">Fasilitas</button>
+      <button onclick="switchTab('berita'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700">Berita Terbaru</button>
+      <button onclick="switchTab('tentang'); toggleMobileMenu()" class="block w-full text-left px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700">Tentang Kami</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 py-8 space-y-12">
+
+    <!-- ==================== TAB: HOME ==================== -->
+    <section id="tab-home" class="tab-section space-y-12">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-900 via-sky-800 to-teal-700 text-white shadow-xl">
+        <div class="grid lg:grid-cols-12 items-center gap-8 p-6 sm:p-10 lg:p-12">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="inline-flex items-center gap-2 bg-white/15 border border-white/20 text-sky-100 text-xs font-semibold px-3.5 py-1.5 rounded-full">
+              <i class="fa-solid fa-heart-pulse text-rose-300"></i> Pelayanan Kesehatan Terpadu & Modern
+            </span>
+            <h1 id="hero-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+              RS. Padamu Negeri
+            </h1>
+            <p id="hero-subtitle" class="text-lg sm:text-xl text-sky-100 font-medium">
+              Selalu setia melayani anda — dengan tenaga medis profesional, fasilitas lengkap, dan layanan responsif.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="openBookingModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-5 py-3 rounded-xl shadow transition cursor-pointer">
+                Daftar Antrean / Janji Dokter
+              </button>
+              <button onclick="switchTab('layanan')" class="bg-white/15 hover:bg-white/25 border border-white/25 text-white font-semibold px-5 py-3 rounded-xl transition cursor-pointer">
+                Lihat Jadwal Dokter
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div class="relative rounded-2xl overflow-hidden border-2 border-white/25 shadow-2xl bg-sky-950/40">
+              <img id="hero-img" src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=80" alt="Dokter RS. Padamu Negeri" class="w-full h-72 object-cover object-top" />
+              <div class="p-4 bg-slate-900/75 backdrop-blur-sm flex items-center justify-between text-xs">
+                <div>
+                  <p class="font-bold text-white">Tim Medis & Spesialis</p>
+                  <p class="text-sky-200">Siap melayani konsultasi & rawat jalan</p>
+                </div>
+                <button onclick="toggleAdminDrawer()" class="text-amber-300 hover:text-amber-200 font-semibold underline cursor-pointer">
+                  Ganti Foto
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold uppercase text-slate-400">Luas Kawasan</p>
+          <p id="stat-luas" class="text-2xl font-extrabold text-sky-700 mt-1">15 Hektar</p>
+          <p class="text-xs text-slate-500 mt-1">Renovasi & perluasan sejak 1992</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold uppercase text-slate-400">Tempat Tidur Tersedia</p>
+          <p id="stat-kamar" class="text-2xl font-extrabold text-emerald-600 mt-1">0 Kamar</p>
+          <p class="text-xs text-slate-500 mt-1">Update langsung dari panel admin</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold uppercase text-slate-400">Dokter & Poliklinik</p>
+          <p id="stat-dokter" class="text-2xl font-extrabold text-indigo-600 mt-1">0 Jadwal</p>
+          <p class="text-xs text-slate-500 mt-1">Layanan spesialis & umum</p>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+          <p class="text-xs font-semibold uppercase text-slate-400">Antrean Hari Ini</p>
+          <p id="stat-antrean" class="text-2xl font-extrabold text-amber-600 mt-1">0 Pasien</p>
+          <p class="text-xs text-slate-500 mt-1">Terhubung ke pendaftaran janji</p>
+        </div>
+      </div>
+
+      <!-- 3 Column Layout terinspirasi struktur klasik (Berita Terbaru, Tentang Kami, Menu/Akses Cepat) -->
+      <div class="grid lg:grid-cols-12 gap-8 items-start">
+        <!-- Berita Terbaru -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Berita Terbaru
+            </h2>
+            <button onclick="switchTab('berita')" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">Semua Berita →</button>
+          </div>
+          <div id="home-berita-list" class="space-y-4"></div>
+        </div>
+
+        <!-- Tentang Kami -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> Tentang Kami
+            </h2>
+            <button onclick="switchTab('tentang')" class="text-xs font-bold text-sky-600 hover:underline cursor-pointer">Selengkapnya →</button>
+          </div>
+          <img id="home-dokter-img" src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=800&q=80" alt="Dokter Wanita RS. Padamu Negeri" class="w-full h-44 object-cover object-top rounded-xl border border-slate-100" />
+          <p id="home-tentang-ringkas" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Menu & Layanan Cepat -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h2 class="text-lg font-extrabold text-slate-900 border-b border-slate-100 pb-3">Menu Utama</h2>
+          <div class="space-y-2">
+            <button onclick="switchTab('home')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-sky-50 text-sky-800 font-semibold text-sm hover:bg-sky-100 transition cursor-pointer">
+              <span><i class="fa-solid fa-house mr-2.5"></i> Home</span>
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+            <button onclick="switchTab('lokasi')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition cursor-pointer">
+              <span><i class="fa-solid fa-map-location-dot mr-2.5"></i> Lokasi</span>
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+            <button onclick="switchTab('layanan')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition cursor-pointer">
+              <span><i class="fa-solid fa-stethoscope mr-2.5"></i> Layanan</span>
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+            <button onclick="switchTab('fasilitas')" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 text-slate-700 font-semibold text-sm hover:bg-slate-100 transition cursor-pointer">
+              <span><i class="fa-solid fa-bed-pulse mr-2.5"></i> Fasilitas</span>
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: LOKASI ==================== -->
+    <section id="tab-lokasi" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <h2 class="text-2xl font-extrabold text-slate-900">Lokasi & Akses Rumah Sakit</h2>
+        <p class="text-slate-600 mt-1">Informasi alamat, kontak darurat, jam kunjungan, dan denah kawasan.</p>
+
+        <div class="grid lg:grid-cols-12 gap-8 mt-6">
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-xl bg-sky-50 border border-sky-100">
+              <p class="text-xs font-bold uppercase text-sky-700">Alamat Lengkap</p>
+              <p id="lokasi-alamat" class="text-sm font-semibold text-slate-800 mt-1"></p>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-100">
+              <p class="text-xs font-bold uppercase text-rose-700">IGD & Ambulans 24 Jam</p>
+              <p id="lokasi-igd" class="text-base font-extrabold text-slate-900 mt-1"></p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="text-xs font-bold uppercase text-slate-600">Jam Operasional & Besuk</p>
+              <p id="lokasi-jam" class="text-sm text-slate-700 mt-1"></p>
+            </div>
+            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+              <p class="text-xs font-bold uppercase text-emerald-700">Catatan Kawasan</p>
+              <p id="lokasi-catatan" class="text-sm text-slate-700 mt-1"></p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div class="rounded-2xl border border-slate-200 overflow-hidden bg-slate-100">
+              <iframe
+                id="lokasi-map"
+                title="Peta Lokasi Rumah Sakit"
+                class="w-full h-80 border-0"
+                loading="lazy"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=106.80%2C-6.25%2C106.85%2C-6.20&layer=mapnik">
+              </iframe>
+              <div class="p-4 bg-white flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+                <span><i class="fa-solid fa-circle-info text-sky-600 mr-1"></i> Koordinat & alamat peta dapat disesuaikan di Mode Kelola / Admin.</span>
+                <button onclick="openBookingModal()" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-3.5 py-2 rounded-lg cursor-pointer">
+                  Buat Janji Kunjungan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: LAYANAN ==================== -->
+    <section id="tab-layanan" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Layanan Medis & Jadwal Dokter</h2>
+            <p class="text-slate-600 text-sm mt-1">Cari poliklinik atau dokter spesialis dan langsung pesan nomor antrean.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input id="search-dokter" oninput="renderDokter()" type="text" placeholder="Cari dokter / poli..." class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <select id="filter-poli" onchange="renderDokter()" class="px-3.5 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="ALL">Semua Poli</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="dokter-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: FASILITAS ==================== -->
+    <section id="tab-fasilitas" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Fasilitas & Ketersediaan Kamar</h2>
+          <p class="text-slate-600 text-sm mt-1">Data kapasitas ruang perawatan dan fasilitas penunjang medis rumah sakit.</p>
+        </div>
+        <div id="fasilitas-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: BERITA TERBARU ==================== -->
+    <section id="tab-berita" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Berita Terbaru & Informasi Kesehatan</h2>
+          <p class="text-slate-600 text-sm mt-1">Publikasi informasi kesehatan, pengumuman layanan, dan berita rumah sakit.</p>
+        </div>
+        <div id="berita-full-list" class="grid md:grid-cols-2 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: TENTANG KAMI ==================== -->
+    <section id="tab-tentang" class="tab-section hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-5">
+            <img id="tentang-img" src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=900&q=80" alt="Dokter Wanita RS. Padamu Negeri" class="w-full h-72 object-cover object-top rounded-2xl shadow" />
+          </div>
+          <div class="lg:col-span-7 space-y-4">
+            <h2 class="text-2xl font-extrabold text-slate-900">Tentang RS. Padamu Negeri</h2>
+            <p id="tentang-sejarah" class="text-slate-700 leading-relaxed"></p>
+            <div class="grid sm:grid-cols-2 gap-4 pt-2">
+              <div class="p-4 rounded-xl bg-sky-50 border border-sky-100">
+                <h3 class="font-bold text-sky-900 text-sm">Visi</h3>
+                <p id="tentang-visi" class="text-sm text-slate-700 mt-1"></p>
+              </div>
+              <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-100">
+                <h3 class="font-bold text-emerald-900 text-sm">Misi</h3>
+                <p id="tentang-misi" class="text-sm text-slate-700 mt-1"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ANTREAN JANJI TEMU AKTIF ==================== -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Daftar Antrean / Janji Temu Terdaftar</h3>
+          <p class="text-xs text-slate-500">Setiap pendaftaran janji baru otomatis masuk ke daftar berikut dan dapat dikelola statusnya.</p>
+        </div>
+        <button onclick="openBookingModal()" class="text-xs font-bold bg-sky-50 text-sky-700 hover:bg-sky-100 px-3.5 py-2 rounded-lg cursor-pointer">
+          + Tambah Janji Pasien
+        </button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+              <th class="py-3 px-4">No. Antrean</th>
+              <th class="py-3 px-4">Nama Pasien</th>
+              <th class="py-3 px-4">Poli / Dokter</th>
+              <th class="py-3 px-4">Tanggal</th>
+              <th class="py-3 px-4">Status</th>
+            </tr>
+          </thead>
+          <tbody id="antrean-tbody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 mt-16 py-10 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <p id="footer-nama" class="font-bold text-white text-sm">RS. PADAMU NEGERI</p>
+        <p id="footer-slogan" class="text-slate-400">Selalu setia melayani anda</p>
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <button onclick="switchTab('home')" class="hover:text-white cursor-pointer">Home</button>
+        <button onclick="switchTab('lokasi')" class="hover:text-white cursor-pointer">Lokasi</button>
+        <button onclick="switchTab('layanan')" class="hover:text-white cursor-pointer">Layanan</button>
+        <button onclick="switchTab('fasilitas')" class="hover:text-white cursor-pointer">Fasilitas</button>
+        <button onclick="switchTab('berita')" class="hover:text-white cursor-pointer">Berita Terbaru</button>
+        <button onclick="switchTab('tentang')" class="hover:text-white cursor-pointer">Tentang Kami</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL BACA BERITA ==================== -->
+  <div id="berita-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modal-berita-tgl" class="text-xs font-bold text-sky-600 uppercase"></span>
+          <h3 id="modal-berita-judul" class="text-xl font-extrabold text-slate-900 mt-1"></h3>
+        </div>
+        <button onclick="closeBeritaModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+      </div>
+      <p id="modal-berita-isi" class="text-sm text-slate-700 leading-relaxed whitespace-pre-line"></p>
+      <div class="pt-3 border-t border-slate-100 flex justify-end">
+        <button onclick="closeBeritaModal()" class="bg-slate-900 text-white text-sm font-semibold px-4 py-2 rounded-xl cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BUAT JANJI TEMU ==================== -->
+  <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Pendaftaran Janji Temu Pasien</h3>
+        <button onclick="closeBookingModal()" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="submitBooking(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Lengkap Pasien</label>
+          <input id="book-nama" required type="text" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+          <input id="book-hp" required type="text" placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Pilih Dokter / Poli</label>
+            <select id="book-dokter" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white"></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal Kunjungan</label>
+            <input id="book-tgl" required type="date" class="w-full px-3.5 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Keluhan Singkat</label>
+          <textarea id="book-keluhan" rows="2" placeholder="Tuliskan keluhan singkat..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeBookingModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold cursor-pointer">Ambil Nomor Antrean</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DRAWER MODE KELOLA / ADMIN (UBAH SEMUA FITUR & KONTEN) ==================== -->
+  <div id="admin-drawer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex justify-end">
+    <div class="bg-white w-full max-w-2xl h-full overflow-y-auto p-6 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-4 sticky top-0 bg-white z-10">
+        <div>
+          <span class="text-xs font-bold uppercase text-amber-600">Pengaturan Dinamis</span>
+          <h2 class="text-xl font-extrabold text-slate-900">Mode Kelola / Ubah Semua Tampilan & Fitur</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="resetDefaultData()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 cursor-pointer">
+            Reset Awal
+          </button>
+          <button onclick="toggleAdminDrawer()" class="text-slate-500 hover:text-slate-900 text-2xl px-2 cursor-pointer">&times;</button>
+        </div>
+      </div>
+
+      <!-- 1. Identitas, Gambar & Tentang Kami -->
+      <div class="space-y-3 border border-slate-200 rounded-2xl p-4">
+        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">1. Identitas, Gambar & Profil Rumah Sakit</h3>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Rumah Sakit</label>
+            <input id="adm-nama" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Slogan</label>
+            <input id="adm-slogan" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Gambar Utama (Hero)</label>
+            <input id="adm-hero-img" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Gambar Dokter / Profil</label>
+            <input id="adm-dokter-img" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div class="text-sm">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Sejarah / Tentang Kami</label>
+          <textarea id="adm-sejarah" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Visi</label>
+            <input id="adm-visi" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Misi</label>
+            <input id="adm-misi" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Lokasi & Kontak -->
+      <div class="space-y-3 border border-slate-200 rounded-2xl p-4">
+        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">2. Lokasi, Kontak & Jam Layanan</h3>
+        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat</label>
+            <input id="adm-alamat" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Kontak IGD 24 Jam</label>
+            <input id="adm-igd" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Jam Operasional</label>
+            <input id="adm-jam" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">URL Embed Peta (OpenStreetMap/Maps)</label>
+            <input id="adm-map" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <button onclick="saveProfilLokasi()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+          Simpan Perubahan Profil & Lokasi
+        </button>
+      </div>
+
+      <!-- 3. Tambah Dokter / Layanan -->
+      <div class="space-y-3 border border-slate-200 rounded-2xl p-4">
+        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">3. Tambah Layanan / Jadwal Dokter</h3>
+        <div class="grid sm:grid-cols-3 gap-2 text-sm">
+          <input id="new-dok-nama" type="text" placeholder="Nama Dokter" class="px-3 py-2 rounded-lg border border-slate-300" />
+          <input id="new-dok-poli" type="text" placeholder="Poli (mis. Penyakit Dalam)" class="px-3 py-2 rounded-lg border border-slate-300" />
+          <input id="new-dok-jadwal" type="text" placeholder="Jadwal (mis. Senin-Rabu 08:00)" class="px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <button onclick="addDokter()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+          + Tambah Dokter
+        </button>
+        <div id="adm-dokter-list" class="space-y-1.5 text-xs pt-2"></div>
+      </div>
+
+      <!-- 4. Tambah Berita Terbaru -->
+      <div class="space-y-3 border border-slate-200 rounded-2xl p-4">
+        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">4. Publikasi Berita Terbaru</h3>
+        <div class="grid sm:grid-cols-2 gap-2 text-sm">
+          <input id="new-ber-judul" type="text" placeholder="Judul Berita" class="px-3 py-2 rounded-lg border border-slate-300" />
+          <input id="new-ber-tgl" type="text" placeholder="Tanggal (mis. 15 Desember 2026)" class="px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <textarea id="new-ber-isi" rows="2" placeholder="Isi ringkas / lengkap berita..." class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm"></textarea>
+        <button onclick="addBerita()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer">
+          + Terbitkan Berita
+        </button>
+      </div>
+
+      <!-- 5. Kelola Status Antrean -->
+      <div class="space-y-3 border border-slate-200 rounded-2xl p-4">
+        <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">5. Kelola Status Antrean Pasien</h3>
+        <div id="adm-antrean-list" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'rs_padamu_negeri_v1';
+
+    const DEFAULT_DATA = {
+      profil: {
+        nama: 'RS. PADAMU NEGERI',
+        slogan: 'Selalu setia melayani anda',
+        heroImg: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=900&q=80',
+        dokterImg: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=900&q=80',
+        sejarah: 'RS. Padamu Negeri berdiri pada tahun 1975. Awalnya rumah sakit ini hanya seluas 3 ha. Namun pada tahun 1992 direnovasi dan diperluas menjadi 15 ha untuk meningkatkan mutu pelayanan kesehatan bagi masyarakat.',
+        visi: 'Menjadi rumah sakit rujukan yang unggul, humanis, dan terpercaya dalam memberikan pelayanan kesehatan paripurna.',
+        misi: 'Memberikan layanan medis bermutu tinggi, cepat, dan aman dengan dukungan tenaga profesional serta fasilitas modern.'
+      },
+      lokasi: {
+        alamat: 'Jl. Kesehatan Raya No. 15, Kawasan Terpadu 15 Ha',
+        igd: '0812-0000-119 (24 Jam)',
+        jam: 'Rawat Jalan: Senin–Sabtu (07.30–20.00 WIB/WITA) • Jam Besuk: 10.00–12.00 & 17.00–19.00',
+        catatan: 'Tersedia area parkir luas, jalur ambulans terpisah, dan akses ramah disabilitas di seluruh gedung.',
+        mapUrl: 'https://www.openstreetmap.org/export/embed.html?bbox=106.80%2C-6.25%2C106.85%2C-6.20&layer=mapnik'
+      },
+      dokter: [
+        { id: 1, nama: 'dr. Hendra Wijaya, Sp.PD', poli: 'Penyakit Dalam', jadwal: 'Senin & Kamis, 08.00 - 12.00' },
+        { id: 2, nama: 'dr. Ratna Kusuma, Sp.A', poli: 'Kesehatan Anak', jadwal: 'Selasa & Jumat, 09.00 - 13.00' },
+        { id: 3, nama: 'dr. Arif Rahman, Sp.B', poli: 'Bedah Umum', jadwal: 'Rabu & Sabtu, 10.00 - 14.00' },
+        { id: 4, nama: 'dr. Maya Sari, Sp.KJ / Umum', poli: 'Poli Umum & MCU', jadwal: 'Senin–Sabtu, 08.00 - 16.00' }
+      ],
+      fasilitas: [
+        { id: 1, nama: 'Rawat Inap Kelas VIP & Utama', tersedia: 14, total: 30, ket: 'AC, TV, kamar mandi dalam, pendamping pasien' },
+        { id: 2, nama: 'Rawat Inap Kelas I, II & III', tersedia: 28, total: 80, ket: 'Pelayanan terstandar dengan pemantauan perawat 24 jam' },
+        { id: 3, nama: 'IGD & Ruang Resusitasi 24 Jam', tersedia: 6, total: 10, ket: 'Siaga darurat medis, trauma, dan ambulans' },
+        { id: 4, nama: 'Laboratorium & Radiologi Digital', tersedia: 4, total: 4, ket: 'Cek darah lengkap, rontgen digital, dan USG' },
+        { id: 5, nama: 'Instalasi Farmasi 24 Jam', tersedia: 1, total: 1, ket: 'Penyediaan obat resep rawat jalan & rawat inap' },
+        { id: 6, nama: 'Ruang ICU & Pemulihan', tersedia: 3, total: 8, ket: 'Monitor intensif dan dukungan peralatan medis' }
+      ],
+      berita: [
+        {
+          id: 1,
+          judul: 'Edukasi Kewaspadaan Penularan Flu & Infeksi Saluran Pernapasan',
+          tanggal: 'Senin, 3 Oktober (Arsip Edukasi)',
+          ringkas: 'Meningkatnya kewaspadaan terhadap penularan virus flu menuntut penerapan pola hidup bersih, etika batuk, dan pemeriksaan dini bila muncul gejala.',
+          isi: 'Kewaspadaan terhadap penularan virus flu dan infeksi pernapasan sangat penting dilakukan sejak dini. Pastikan istirahat cukup, konsumsi cairan dan gizi seimbang, gunakan masker saat mengalami gejala batuk/pilek atau berada di keramaian, serta segera periksakan diri ke fasilitas layanan kesehatan bila demam tinggi atau sesak napas tidak membaik.'
+        },
+        {
+          id: 2,
+          judul: 'Pengembangan Kawasan Layanan Terpadu 15 Hektar RS. Padamu Negeri',
+          tanggal: '15 Desember 2026',
+          ringkas: 'Sejak berdirinya pada 1975 di lahan 3 ha dan renovasi 1992 menjadi 15 ha, RS. Padamu Negeri terus memutakhirkan layanan rawat jalan dan rawat inap.',
+          isi: 'Perjalanan RS. Padamu Negeri yang dimulai sejak tahun 1975 di atas lahan seluas 3 hektare hingga renovasi dan pengembangan menjadi 15 hektare pada tahun 1992 menjadi landasan penguatan layanan terpadu. Masyarakat kini dapat mengakses jadwal dokter, informasi fasilitas kamar, dan pendaftaran janji temu secara lebih tertata.'
+        }
+      ],
+      antrean: [
+        { kode: 'A-001', nama: 'Siti Aminah', dokter: 'dr. Ratna Kusuma, Sp.A (Kesehatan Anak)', tanggal: '2026-12-15', status: 'Menunggu' },
+        { kode: 'A-002', nama: 'Ahmad Fauzi', dokter: 'dr. Hendra Wijaya, Sp.PD (Penyakit Dalam)', tanggal: '2026-12-15', status: 'Dipanggil' }
+      ]
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
+        return { ...structuredClone(DEFAULT_DATA), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_DATA);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function resetDefaultData() {
+      state = structuredClone(DEFAULT_DATA);
+      saveState();
+      populateAdminInputs();
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('tab-' + tabName);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tabName;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-2 rounded-lg text-sky-700 bg-sky-50 font-semibold text-sm cursor-pointer'
+          : 'nav-btn px-3.5 py-2 rounded-lg text-slate-600 hover:text-sky-700 hover:bg-slate-100 font-semibold text-sm cursor-pointer';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function toggleAdminDrawer() {
+      const drawer = document.getElementById('admin-drawer');
+      drawer.classList.toggle('hidden');
+      if (!drawer.classList.contains('hidden')) {
+        populateAdminInputs();
+      }
+    }
+
+    function populateAdminInputs() {
+      document.getElementById('adm-nama').value = state.profil.nama;
+      document.getElementById('adm-slogan').value = state.profil.slogan;
+      document.getElementById('adm-hero-img').value = state.profil.heroImg;
+      document.getElementById('adm-dokter-img').value = state.profil.dokterImg;
+      document.getElementById('adm-sejarah').value = state.profil.sejarah;
+      document.getElementById('adm-visi').value = state.profil.visi;
+      document.getElementById('adm-misi').value = state.profil.misi;
+
+      document.getElementById('adm-alamat').value = state.lokasi.alamat;
+      document.getElementById('adm-igd').value = state.lokasi.igd;
+      document.getElementById('adm-jam').value = state.lokasi.jam;
+      document.getElementById('adm-map').value = state.lokasi.mapUrl;
+
+      renderAdminLists();
+    }
+
+    function saveProfilLokasi() {
+      state.profil.nama = document.getElementById('adm-nama').value.trim() || DEFAULT_DATA.profil.nama;
+      state.profil.slogan = document.getElementById('adm-slogan').value.trim() || DEFAULT_DATA.profil.slogan;
+      state.profil.heroImg = document.getElementById('adm-hero-img').value.trim() || DEFAULT_DATA.profil.heroImg;
+      state.profil.dokterImg = document.getElementById('adm-dokter-img').value.trim() || DEFAULT_DATA.profil.dokterImg;
+      state.profil.sejarah = document.getElementById('adm-sejarah').value.trim() || DEFAULT_DATA.profil.sejarah;
+      state.profil.visi = document.getElementById('adm-visi').value.trim() || DEFAULT_DATA.profil.visi;
+      state.profil.misi = document.getElementById('adm-misi').value.trim() || DEFAULT_DATA.profil.misi;
+
+      state.lokasi.alamat = document.getElementById('adm-alamat').value.trim() || DEFAULT_DATA.lokasi.alamat;
+      state.lokasi.igd = document.getElementById('adm-igd').value.trim() || DEFAULT_DATA.lokasi.igd;
+      state.lokasi.jam = document.getElementById('adm-jam').value.trim() || DEFAULT_DATA.lokasi.jam;
+      state.lokasi.mapUrl = document.getElementById('adm-map').value.trim() || DEFAULT_DATA.lokasi.mapUrl;
+
+      saveState();
+      alert('Perubahan profil & lokasi berhasil disimpan.');
+    }
+
+    function addDokter() {
+      const nama = document.getElementById('new-dok-nama').value.trim();
+      const poli = document.getElementById('new-dok-poli').value.trim();
+      const jadwal = document.getElementById('new-dok-jadwal').value.trim();
+      if (!nama || !poli || !jadwal) return alert('Lengkapi nama dokter, poli, dan jadwal.');
+      state.dokter.push({ id: Date.now(), nama, poli, jadwal });
+      document.getElementById('new-dok-nama').value = '';
+      document.getElementById('new-dok-poli').value = '';
+      document.getElementById('new-dok-jadwal').value = '';
+      saveState();
+      renderAdminLists();
+    }
+
+    function deleteDokter(id) {
+      state.dokter = state.dokter.filter(d => d.id !== id);
+      saveState();
+      renderAdminLists();
+    }
+
+    function addBerita() {
+      const judul = document.getElementById('new-ber-judul').value.trim();
+      const tanggal = document.getElementById('new-ber-tgl').value.trim() || '15 Desember 2026';
+      const isi = document.getElementById('new-ber-isi').value.trim();
+      if (!judul || !isi) return alert('Isi judul dan konten berita terlebih dahulu.');
+      const ringkas = isi.length > 130 ? isi.slice(0, 130) + '...' : isi;
+      state.berita.unshift({ id: Date.now(), judul, tanggal, ringkas, isi });
+      document.getElementById('new-ber-judul').value = '';
+      document.getElementById('new-ber-tgl').value = '';
+      document.getElementById('new-ber-isi').value = '';
+      saveState();
+      alert('Berita baru telah diterbitkan.');
+    }
+
+    function updateFasilitas(id, delta) {
+      const item = state.fasilitas.find(f => f.id === id);
+      if (!item) return;
+      const next = item.tersedia + delta;
+      if (next < 0 || next > item.total) return;
+      item.tersedia = next;
+      saveState();
+    }
+
+    function openBeritaModal(id) {
+      const b = state.berita.find(item => item.id === id);
+      if (!b) return;
+      document.getElementById('modal-berita-tgl').textContent = b.tanggal;
+      document.getElementById('modal-berita-judul').textContent = b.judul;
+      document.getElementById('modal-berita-isi').textContent = b.isi;
+      document.getElementById('berita-modal').classList.remove('hidden');
+    }
+
+    function closeBeritaModal() {
+      document.getElementById('berita-modal').classList.add('hidden');
+    }
+
+    function openBookingModal(preselectDokter = '') {
+      const select = document.getElementById('book-dokter');
+      select.innerHTML = state.dokter.map(d => {
+        const label = `${d.nama} (${d.poli})`;
+        const sel = preselectDokter === label ? 'selected' : '';
+        return `<option value="${escapeHtml(label)}" ${sel}>${escapeHtml(label)}</option>`;
+      }).join('');
+      if (!document.getElementById('book-tgl').value) {
+        document.getElementById('book-tgl').value = new Date().toISOString().split('T')[0];
+      }
+      document.getElementById('booking-modal').classList.remove('hidden');
+    }
+
+    function closeBookingModal() {
+      document.getElementById('booking-modal').classList.add('hidden');
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const nama = document.getElementById('book-nama').value.trim();
+      const dokter = document.getElementById('book-dokter').value;
+      const tanggal = document.getElementById('book-tgl').value;
+      const nextNum = String(state.antrean.length + 1).padStart(3, '0');
+      const kode = `A-${nextNum}`;
+      state.antrean.push({ kode, nama, dokter, tanggal, status: 'Menunggu' });
+      saveState();
+      closeBookingModal();
+      e.target.reset();
+      alert(`Janji temu berhasil! Nomor antrean Anda: ${kode}`);
+    }
+
+    function setAntreanStatus(idx, status) {
+      if (!state.antrean[idx]) return;
+      state.antrean[idx].status = status;
+      saveState();
+      renderAdminLists();
+    }
+
+    function renderDokter() {
+      const q = (document.getElementById('search-dokter')?.value || '').toLowerCase();
+      const poliFilter = document.getElementById('filter-poli')?.value || 'ALL';
+
+      const poliSelect = document.getElementById('filter-poli');
+      const uniquePoli = [...new Set(state.dokter.map(d => d.poli))];
+      poliSelect.innerHTML = '<option value="ALL">Semua Poli</option>' +
+        uniquePoli.map(p => `<option value="${escapeHtml(p)}" ${p === poliFilter ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+
+      const filtered = state.dokter.filter(d => {
+        const matchPoli = poliFilter === 'ALL' || d.poli === poliFilter;
+        const matchText = d.nama.toLowerCase().includes(q) || d.poli.toLowerCase().includes(q) || d.jadwal.toLowerCase().includes(q);
+        return matchPoli && matchText;
+      });
+
+      document.getElementById('dokter-grid').innerHTML = filtered.length ? filtered.map(d => `
+        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 flex flex-col justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">${escapeHtml(d.poli)}</span>
+            <h3 class="font-extrabold text-slate-900 text-base mt-3">${escapeHtml(d.nama)}</h3>
+            <p class="text-xs text-slate-600 mt-1.5"><i class="fa-regular fa-clock mr-1 text-sky-600"></i> ${escapeHtml(d.jadwal)}</p>
+          </div>
+          <button onclick="openBookingModal('${escapeHtml(d.nama + ' (' + d.poli + ')')}')" class="w-full py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">
+            Daftar Janji Dokter
+          </button>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-500 col-span-full">Tidak ada jadwal dokter yang cocok.</p>';
+    }
+
+    function renderFasilitas() {
+      document.getElementById('fasilitas-grid').innerHTML = state.fasilitas.map(f => {
+        const pct = Math.round((f.tersedia / Math.max(f.total, 1)) * 100);
+        return `
+          <div class="p-5 rounded-2xl border border-slate-200 bg-white space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-extrabold text-slate-900 text-sm">${escapeHtml(f.nama)}</h3>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${f.tersedia > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                ${f.tersedia}/${f.total} Tersedia
+              </span>
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(f.ket)}</p>
+            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+              <div class="bg-emerald-500 h-full" style="width:${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button onclick="updateFasilitas(${f.id}, -1)" class="px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-300 hover:bg-slate-100 cursor-pointer">-1</button>
+              <button onclick="updateFasilitas(${f.id}, 1)" class="px-2.5 py-1 text-xs font-bold rounded-lg border border-slate-300 hover:bg-slate-100 cursor-pointer">+1</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBerita() {
+      document.getElementById('home-berita-list').innerHTML = state.berita.slice(0, 2).map(b => `
+        <article class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+          <p class="text-[11px] font-bold text-rose-600">${escapeHtml(b.tanggal)}</p>
+          <h3 class="font-bold text-slate-900 text-sm leading-snug">${escapeHtml(b.judul)}</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(b.ringkas)}</p>
+          <button onclick="openBeritaModal(${b.id})" class="text-xs font-bold text-sky-700 hover:underline pt-1 cursor-pointer">Baca Selengkapnya →</button>
+        </article>
+      `).join('');
+
+      document.getElementById('berita-full-list').innerHTML = state.berita.map(b => `
+        <article class="p-5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2">
+          <p class="text-xs font-bold text-sky-700">${escapeHtml(b.tanggal)}</p>
+          <h3 class="text-lg font-extrabold text-slate-900">${escapeHtml(b.judul)}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">${escapeHtml(b.isi)}</p>
+        </article>
+      `).join('');
+    }
+
+    function renderAntrean() {
+      document.getElementById('antrean-tbody').innerHTML = state.antrean.length ? state.antrean.map(a => {
+        const badge = a.status === 'Selesai'
+          ? 'bg-emerald-100 text-emerald-800'
+          : a.status === 'Dipanggil'
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-sky-100 text-sky-800';
+        return `
+          <tr>
+            <td class="py-3 px-4 font-extrabold text-sky-800">${escapeHtml(a.kode)}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(a.nama)}</td>
+            <td class="py-3 px-4 text-slate-700">${escapeHtml(a.dokter)}</td>
+            <td class="py-3 px-4 text-slate-600">${escapeHtml(a.tanggal)}</td>
+            <td class="py-3 px-4"><span class="text-xs font-bold px-2.5 py-1 rounded-full ${badge}">${escapeHtml(a.status)}</span></td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="5" class="py-4 px-4 text-center text-slate-500">Belum ada antrean terdaftar.</td></tr>';
+    }
+
+    function renderAdminLists() {
+      document.getElementById('adm-dokter-list').innerHTML = state.dokter.map(d => `
+        <div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+          <span><strong>${escapeHtml(d.nama)}</strong> — ${escapeHtml(d.poli)} (${escapeHtml(d.jadwal)})</span>
+          <button onclick="deleteDokter(${d.id})" class="text-rose-600 font-bold hover:underline cursor-pointer">Hapus</button>
+        </div>
+      `).join('');
+
+      document.getElementById('adm-antrean-list').innerHTML = state.antrean.map((a, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-lg border border-slate-200">
+          <span><strong>${escapeHtml(a.kode)}</strong> • ${escapeHtml(a.nama)} (${escapeHtml(a.status)})</span>
+          <div class="flex gap-1">
+            <button onclick="setAntreanStatus(${idx}, 'Menunggu')" class="px-2 py-1 rounded bg-sky-100 text-sky-800 font-semibold cursor-pointer">Menunggu</button>
+            <button onclick="setAntreanStatus(${idx}, 'Dipanggil')" class="px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold cursor-pointer">Dipanggil</button>
+            <button onclick="setAntreanStatus(${idx}, 'Selesai')" class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold cursor-pointer">Selesai</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      document.title = `${state.profil.nama} — ${state.profil.slogan}`;
+      document.getElementById('nav-nama').textContent = state.profil.nama;
+      document.getElementById('nav-slogan').textContent = state.profil.slogan;
+      document.getElementById('hero-title').textContent = state.profil.nama;
+      document.getElementById('hero-subtitle').textContent = `${state.profil.slogan} — pelayanan kesehatan terpadu, modern, dan responsif.`;
+      document.getElementById('hero-img').src = state.profil.heroImg;
+      document.getElementById('home-dokter-img').src = state.profil.dokterImg;
+      document.getElementById('tentang-img').src = state.profil.dokterImg;
+
+      document.getElementById('home-tentang-ringkas').textContent = state.profil.sejarah;
+      document.getElementById('tentang-sejarah').textContent = state.profil.sejarah;
+      document.getElementById('tentang-visi').textContent = state.profil.visi;
+      document.getElementById('tentang-misi').textContent = state.profil.misi;
+
+      document.getElementById('top-igd').textContent = state.lokasi.igd;
+      document.getElementById('top-alamat').textContent = state.lokasi.alamat;
+      document.getElementById('top-jam').textContent = state.lokasi.jam;
+      document.getElementById('lokasi-alamat').textContent = state.lokasi.alamat;
+      document.getElementById('lokasi-igd').textContent = state.lokasi.igd;
+      document.getElementById('lokasi-jam').textContent = state.lokasi.jam;
+      document.getElementById('lokasi-catatan').textContent = state.lokasi.catatan;
+      document.getElementById('lokasi-map').src = state.lokasi.mapUrl;
+
+      document.getElementById('footer-nama').textContent = state.profil.nama;
+      document.getElementById('footer-slogan').textContent = state.profil.slogan;
+
+      const totalKamarTersedia = state.fasilitas.reduce((acc, f) => acc + Number(f.tersedia || 0), 0);
+      document.getElementById('stat-kamar').textContent = `${totalKamarTersedia} Unit/Kamar`;
+      document.getElementById('stat-dokter').textContent = `${state.dokter.length} Jadwal`;
+      document.getElementById('stat-antrean').textContent = `${state.antrean.length} Pasien`;
+
+      renderDokter();
+      renderFasilitas();
+      renderBerita();
+      renderAntrean();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
